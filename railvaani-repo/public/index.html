@@ -53,11 +53,12 @@
             <span id="activeUserChip" class="hidden px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold"></span>
             <select id="langSelect" aria-label="Language" class="bg-white/15 text-white text-xs font-semibold rounded-lg px-2 py-1 border border-white/20 focus:outline-none cursor-pointer">
               <option value="hi" class="text-slate-900">हिन्दी (Hindi)</option>
-              <option value="en" class="text-slate-900">English</option>
               <option value="mr" class="text-slate-900">मराठी (Marathi)</option>
               <option value="te" class="text-slate-900">తెలుగు (Telugu)</option>
               <option value="ta" class="text-slate-900">தமிழ் (Tamil)</option>
               <option value="kn" class="text-slate-900">ಕನ್ನಡ (Kannada)</option>
+              <option value="ml" class="text-slate-900">മലയാളം (Malayalam)</option>
+              <option value="en" class="text-slate-900">English</option>
             </select>
           </div>
         </div>
@@ -148,7 +149,7 @@
           <h2 class="text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">Quick Voice Simulator</h2>
           <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">1-Tap Demo</span>
         </div>
-        <p class="text-xs text-slate-600 mb-3">Tap any phrase below to simulate speaking into the microphone (or use the real mic button on the phone). Language auto-detects from speech.</p>
+        <p class="text-xs text-slate-600 mb-3">Tap any phrase below to simulate speaking into the microphone (or use the real mic button on the phone). Every prompt, confirmation, and ticket replay stays in the user's native language.</p>
         <div id="demoChips" class="flex flex-wrap gap-2"></div>
 
         <!-- Custom Phrase Tester -->
@@ -167,7 +168,7 @@
           <h2 class="text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">Network &amp; 2G Resilience Test</h2>
           <span id="telemetryNetBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">4G</span>
         </div>
-        <p class="text-xs text-slate-600 mb-3">Drop connection mid-booking to test auto-save, offline station cache, Hindi/regional wait message, and safe idempotent resume.</p>
+        <p class="text-xs text-slate-600 mb-3">Drop connection mid-booking to test auto-save, offline station cache, native-language wait message, and safe idempotent resume.</p>
         <div class="grid grid-cols-3 gap-2">
           <button id="net4gBtn" type="button" class="net-btn py-2 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition">
             4G Normal
@@ -187,7 +188,7 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
             <span class="text-slate-500 block text-[11px]">Offline Station Cache</span>
-            <span id="statCache" class="font-bold text-slate-900">21 stations cached</span>
+            <span id="statCache" class="font-bold text-slate-900">23 stations cached</span>
           </div>
           <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
             <span class="text-slate-500 block text-[11px]">Compressed Voice Packet</span>

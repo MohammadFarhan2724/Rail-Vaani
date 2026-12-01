@@ -8,8 +8,8 @@ A simpler, voice-first replacement for the Indian Railways UTS app, built for ru
 
 ## Quick Start (Fresh Clone)
 ```bash
-git clone https://github.com/MohammadFarhan2724/Rail-Vaani.git
-cd Rail-Vaani
+git clone <your-public-repo-url>
+cd railvaani-repo
 docker compose up --build
 ```
 Open **http://localhost:8080** in Chrome or Edge.
