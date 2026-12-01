@@ -1,0 +1,22 @@
+services:
+  railvaani:
+    build: .
+    container_name: railvaani-app
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DB_PATH: /app/data/railvaani.db
+      PIN_SALT: ${PIN_SALT:-railvaani-hackathon-salt-2026}
+      AUDIO_CODEC: ${AUDIO_CODEC:-opus-8kbps}
+      OFFLINE_CACHE_TTL_HOURS: ${OFFLINE_CACHE_TTL_HOURS:-168}
+      BHASHINI_API_KEY: ${BHASHINI_API_KEY:-}
+      BHASHINI_USER_ID: ${BHASHINI_USER_ID:-}
+      UPI_MERCHANT_TOKEN: ${UPI_MERCHANT_TOKEN:-}
+      UTS_GATEWAY_URL: ${UTS_GATEWAY_URL:-https://sandbox.uts.indianrail.example/v1}
+    volumes:
+      - railvaani_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  railvaani_data:

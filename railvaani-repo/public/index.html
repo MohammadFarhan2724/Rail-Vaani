@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailVaani — Voice-First Indian Railways General Ticket App</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Top Brand & Mode Strip -->
+  <header class="w-full bg-[#0F2942] text-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center shadow-inner shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 15.5V7a4 4 0 014-4h8a4 4 0 014 4v8.5a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 15.5zM8 18l-2 3m10-3l2 3M8 11h.01M16 11h.01M7 7h10"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">RailVaani <span class="font-semibold text-orange-300 text-sm">रेलवाणी</span></h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 leading-tight">Voice-First Indian Railways General Ticket Prototype</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleSoundBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition" title="Toggle Voice Output">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Voice On</span>
+        </button>
+        <button id="resetDemoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-orange-500/90 hover:bg-orange-500 text-xs font-semibold transition">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Layout: Mobile App Frame + Prototype Evaluator Panel -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT / CENTER: Mobile Voice-First App Prototype -->
+    <section class="lg:col-span-7 flex justify-center">
+      <div class="w-full max-w-[430px] bg-white rounded-[2rem] shadow-2xl border-[6px] border-slate-900 overflow-hidden flex flex-col min-h-[700px] relative">
+
+        <!-- Phone Status Bar -->
+        <div class="bg-[#0F2942] text-white px-5 pt-3 pb-2.5 flex items-center justify-between text-xs font-medium">
+          <div class="flex items-center gap-2">
+            <span id="phoneNetDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="phoneNetLabel">4G • Online</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="activeUserChip" class="hidden px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold"></span>
+            <select id="langSelect" aria-label="Language" class="bg-white/15 text-white text-xs font-semibold rounded-lg px-2 py-1 border border-white/20 focus:outline-none cursor-pointer">
+              <option value="hi" class="text-slate-900">हिन्दी (Hindi)</option>
+              <option value="en" class="text-slate-900">English</option>
+              <option value="mr" class="text-slate-900">मराठी (Marathi)</option>
+              <option value="te" class="text-slate-900">తెలుగు (Telugu)</option>
+              <option value="ta" class="text-slate-900">தமிழ் (Tamil)</option>
+              <option value="kn" class="text-slate-900">ಕನ್ನಡ (Kannada)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Step Progress Strip -->
+        <div class="bg-slate-100 border-b border-slate-200 px-4 py-2.5 grid grid-cols-4 gap-1.5 text-center text-[11px] font-bold">
+          <div id="step-1" class="py-1 rounded-lg bg-[#0F2942] text-white transition">1. Login</div>
+          <div id="step-2" class="py-1 rounded-lg bg-white text-slate-400 transition">2. Journey</div>
+          <div id="step-3" class="py-1 rounded-lg bg-white text-slate-400 transition">3. Confirm</div>
+          <div id="step-4" class="py-1 rounded-lg bg-white text-slate-400 transition">4. Ticket</div>
+        </div>
+
+        <!-- Low-Network / Offline Banner (Calm, Non-Technical) -->
+        <div id="networkBanner" class="hidden bg-amber-50 border-b-2 border-amber-300 px-4 py-3 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 text-lg font-bold">📶</div>
+          <div class="flex-1">
+            <p id="networkBannerText" class="text-sm font-bold text-amber-950 leading-snug"></p>
+            <p id="networkBannerSub" class="text-xs text-amber-800 mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Main Dynamic App Body -->
+        <div class="flex-1 px-5 py-4 flex flex-col justify-between gap-4 bg-gradient-to-b from-slate-50 to-white">
+
+          <!-- Assistant Spoken Prompt Card (Always Visible, Large Text) -->
+          <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-4 relative">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-bold">🗣️</span>
+                <span id="assistantLabel" class="text-xs font-bold uppercase tracking-wider text-slate-500">RailVaani</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div id="speakingWave" class="hidden flex items-center gap-1 h-6 px-2 rounded-full bg-orange-50">
+                  <span class="wave-bar w-1 bg-orange-500 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-orange-500 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-orange-500 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-orange-500 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-orange-500 rounded-full"></span>
+                </div>
+                <button id="replaySpeechBtn" type="button" class="text-xs font-bold text-[#0F2942] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">
+                  🔊 Replay
+                </button>
+              </div>
+            </div>
+            <p id="assistantText" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug"></p>
+            <p id="assistantSubtext" class="text-sm text-slate-600 mt-1.5 leading-snug"></p>
+          </div>
+
+          <!-- User Last Spoken Transcript Pill -->
+          <div id="heardBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span id="heardPrefix" class="text-[11px] font-bold uppercase tracking-wider text-blue-700 block">You said</span>
+              <p id="heardText" class="text-base font-bold text-blue-950 truncate"></p>
+            </div>
+            <span id="detectedLangBadge" class="shrink-0 px-2 py-0.5 rounded-md bg-blue-200 text-blue-900 text-[11px] font-bold"></span>
+          </div>
+
+          <!-- Dynamic Stage Card (Login / Fuzzy Match / Booking Summary / Payment / Ticket) -->
+          <div id="stageContent" class="flex-1 flex flex-col justify-center"></div>
+
+          <!-- Giant Central Voice Microphone Area -->
+          <div id="micContainer" class="pt-2 pb-2 flex flex-col items-center">
+            <div class="relative flex items-center justify-center">
+              <span id="pulse1" class="hidden absolute w-28 h-28 rounded-full bg-orange-400 mic-pulse-1 pointer-events-none"></span>
+              <span id="pulse2" class="hidden absolute w-28 h-28 rounded-full bg-orange-300 mic-pulse-2 pointer-events-none"></span>
+              <button id="micBtn" type="button" aria-label="Tap to Speak"
+                class="relative z-10 w-28 h-28 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 active:scale-95 text-white shadow-xl shadow-orange-500/30 flex flex-col items-center justify-center transition-all focus:outline-none focus:ring-4 focus:ring-orange-300">
+                <svg id="micSvg" class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+                </svg>
+              </button>
+            </div>
+            <p id="micCaption" class="mt-3 text-base font-extrabold text-slate-800 text-center"></p>
+            <p id="micHint" class="text-xs text-slate-500 text-center mt-0.5"></p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Prototype Demo & Verification Panel (For Judges / Testing Without Mic) -->
+    <aside class="lg:col-span-5 space-y-4">
+
+      <!-- Quick Voice Simulation Panel -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 class="text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">Quick Voice Simulator</h2>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">1-Tap Demo</span>
+        </div>
+        <p class="text-xs text-slate-600 mb-3">Tap any phrase below to simulate speaking into the microphone (or use the real mic button on the phone). Language auto-detects from speech.</p>
+        <div id="demoChips" class="flex flex-wrap gap-2"></div>
+
+        <!-- Custom Phrase Tester -->
+        <form id="customVoiceForm" class="mt-3 pt-3 border-t border-slate-100 flex gap-2">
+          <input id="customVoiceInput" type="text" placeholder="Type any spoken phrase (e.g. Barabnki to Laknau 2 tickets)"
+            class="flex-1 min-w-0 text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-400">
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#0F2942] hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition">
+            Speak
+          </button>
+        </form>
+      </div>
+
+      <!-- Low-Network (2G / 3G / Offline) Simulator -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 class="text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">Network &amp; 2G Resilience Test</h2>
+          <span id="telemetryNetBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">4G</span>
+        </div>
+        <p class="text-xs text-slate-600 mb-3">Drop connection mid-booking to test auto-save, offline station cache, Hindi/regional wait message, and safe idempotent resume.</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="net4gBtn" type="button" class="net-btn py-2 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition">
+            4G Normal
+          </button>
+          <button id="net2gBtn" type="button" class="net-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+            2G Weak
+          </button>
+          <button id="netOffBtn" type="button" class="net-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+            Offline Drop
+          </button>
+        </div>
+      </div>
+
+      <!-- Safety, Security & Offline Telemetry -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+        <h2 class="text-sm font-extrabold text-[#0F2942] uppercase tracking-wider">Under-the-Hood Safety &amp; Cache</h2>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <span class="text-slate-500 block text-[11px]">Offline Station Cache</span>
+            <span id="statCache" class="font-bold text-slate-900">21 stations cached</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <span class="text-slate-500 block text-[11px]">Compressed Voice Packet</span>
+            <span id="statPacket" class="font-bold text-slate-900">Opus 8kbps • Ready</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <span class="text-slate-500 block text-[11px]">PIN &amp; Payment Storage</span>
+            <span id="statSecurity" class="font-bold text-emerald-700">Hashed / Tokenized</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <span class="text-slate-500 block text-[11px]">Payment Idempotency</span>
+            <span id="statIdempotency" class="font-bold text-slate-900">Idle</span>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+          <strong class="text-slate-700">Pre-seeded Returning User:</strong> Name <code class="bg-white px-1 rounded border">Ramesh</code>, PIN <code class="bg-white px-1 rounded border">1234</code> (Village: <code class="bg-white px-1 rounded border">Deva</code>). Sign up as Ramesh + 1234 to test the village-name tiebreaker!
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
